@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hologram Skull Card - Pure CSS Edition</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        .card-container {
+            perspective: 1000px;
+        }
+
+        .card {
+            position: relative;
+            width: 340px;
+            height: 500px;
+            background: #0d0614;
+            border-radius: 24px;
+            border: 3px solid #bc13fe;
+            box-shadow: 0 0 25px rgba(188, 19, 254, 0.6), 
+                        inset 0 0 25px rgba(188, 19, 254, 0.4);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s ease-out;
+            transform-style: preserve-3d;
+        }
+
+        /* Ambient scanline texture over the card */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(188, 19, 254, 0) 50%, rgba(188, 19, 254, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 255, 0.03));
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* The Neon SVG Skull Container */
+        .skull-container {
+            width: 75%;
+            height: 75%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: drop-shadow(0 0 15px #bc13fe) drop-shadow(0 0 30px #bc13fe);
+            animation: float 4s ease-in-out infinite;
+            transform: translateZ(50px); /* Pushes skull outward in 3D space */
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Cyberpunk Neon Glow Animations */
+        .bone-lines {
+            stroke: #ff5eff;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            opacity: 0.9;
+        }
+
+        .cyan-eyes {
+            fill: #00ffff;
+            filter: drop-shadow(0 0 8px #00ffff) drop-shadow(0 0 15px #00ffff);
+        }
+
+        .card-badge {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            background: rgba(188, 19, 254, 0.25);
+            color: #fff;
+            font-size: 26px;
+            font-weight: 800;
+            padding: 8px 18px;
+            border-radius: 14px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            pointer-events: none;
+            z-index: 10;
+            transform: translateZ(30px);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateZ(50px); }
+            50% { transform: translateY(-12px) translateZ(50px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="card">
+            <div class="skull-container">
+                <svg viewBox="0 0 100 100">
+                    <path class="bone-lines" d="M 20,45 C 15,15 85,15 80,45 C 80,55 75,60 72,68 L 68,85 L 32,85 L 28,68 C 25,60 20,55 20,45 Z" />
+                    <polygon class="bone-lines" points="50,52 44,62 56,62" />
+                    <line class="bone-lines" x1="38" y1="72" x2="62" y2="72" />
+                    <line class="bone-lines" x1="38" y1="78" x2="62" y2="78" />
+                    <line class="bone-lines" x1="44" y1="68" x2="44" y2="85" />
+                    <line class="bone-lines" x1="50" y1="68" x2="50" y2="85" />
+                    <line class="bone-lines" x1="56" y1="68" x2="56" y2="85" />
+                    <path class="bone-lines" d="M 23,54 C 30,56 32,62 30,68" />
+                    <path class="bone-lines" d="M 77,54 C 70,56 68,62 70,68" />
+                    <span id="glowing-eyes">
+                        <path class="cyan-eyes" d="M 26,42 C 26,34 44,36 42,44 C 40,49 28,48 26,42 Z" />
+                        <path class="cyan-eyes" d="M 74,42 C 74,34 56,36 58,44 C 60,49 72,48 74,42 Z" />
+                    </span>
+                </svg>
+            </div>
+            
+            <div class="card-badge">13</div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.querySelector('.card');
+
+        // Handles smooth interactive 3D mouse tracking tilt
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.clientX) / 14;
+            const yAxis = (window.innerHeight / 2 - e.clientY) / 14;
+            card.style.transform = `rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Snap back smoothly on mouse leave
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+    </script>
+</body>
+</html>
